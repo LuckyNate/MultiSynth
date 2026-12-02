@@ -63,6 +63,10 @@ for (const broken of [
 
 const row = U.row(normalized);
 if (row.editorUrl !== "user-module.html") throw new Error("user module editor URL is wrong");
+if (U.isCustom("live-wire") || !U.isCustom("user-smoke-module")) throw new Error("custom module id guard is wrong");
+let overwroteBuiltin = false;
+try { U.save({ ...normalized, id: "live-wire" }); } catch (_) { overwroteBuiltin = true; }
+if (!overwroteBuiltin) throw new Error("built-in module was allowed through the user-module save path");
 if (!row.capabilities.includes("audioOutput") || !row.capabilities.includes("generator")) throw new Error("user module capability row is wrong");
 if (!U.workerSource().includes("__tick") || !U.workerSource().includes("fetch")) throw new Error("script worker guard is missing");
 

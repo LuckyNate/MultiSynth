@@ -1,1 +1,21 @@
-<!DOCTYPE html><html lang="en" data-module-type="user-module"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>USER MODULE</title><link rel="stylesheet" href="module-instrument-editor.css"><link rel="stylesheet" href="control-surface.css"></head><body><main><header><div class="eyebrow">MULTISYNTH · USER MODULE</div><h1 id="title">USER MODULE</h1><p id="desc"></p></header><section id="controls"></section></main><script src="control-surface-library.js"></script><script src="control-surface-spec.js"></script><script src="control-surface-renderer.js"></script><script src="module-instrument-editor.js?v=2"></script></body></html>
+<!DOCTYPE html><html lang="en" data-module-type="user-module"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>USER MODULE</title><link rel="stylesheet" href="module-instrument-editor.css"><link rel="stylesheet" href="control-surface.css"><style>
+#editDefinition{margin-top:10px;min-height:38px;padding:8px 12px;border:1px solid #3d887c;border-radius:7px;background:#112522;color:#a9f5dc;font:900 10px/1 system-ui,sans-serif;letter-spacing:.11em}
+#editDefinition:active{background:#8defc9;color:#061814;border-color:#c8ffe9}
+#editDefinition[hidden]{display:none}
+</style></head><body><main><header><div class="eyebrow">MULTISYNTH · USER MODULE</div><h1 id="title">USER MODULE</h1><p id="desc"></p><button id="editDefinition" type="button" hidden>EDIT MODULE DEFINITION</button></header><section id="controls"></section></main><script src="control-surface-library.js"></script><script src="control-surface-spec.js"></script><script src="control-surface-renderer.js"></script><script src="module-instrument-editor.js?v=2"></script><script>
+(function(){
+  const btn=document.getElementById("editDefinition");
+  const P=parent!==window?(parent.MultiSynth||{}):{};
+  const instance=new URLSearchParams(location.search).get("instance");
+  const module=instance&&P.NodeGraphEngine?.getModule?.(instance);
+  const type=module?.type;
+  const custom=!!(type&&P.UserModules?.get?.(type));
+  if(!btn)return;
+  btn.hidden=!custom;
+  btn.addEventListener("click",()=>{
+    if(!custom)return;
+    if(typeof P.NodeWorkshop?.open==="function"){P.NodeWorkshop.open(type);return}
+    location.href="module-workshop.html?edit="+encodeURIComponent(type);
+  });
+})();
+</script></body></html>

@@ -19,6 +19,8 @@ const JOB=Object.freeze({
 const PARAM_DEFAULTS=Object.freeze({frequency:110,detune:0,cutoff:1200,q:1,gain:.5,level:.5,time:.25,feedback:.3,wet:.3,wave:"sawtooth",type:"lowpass"});
 const ENUMS=Object.freeze({osc:{wave:["sine","square","sawtooth","triangle"]},filter:{type:["lowpass","highpass","bandpass","notch"]}});
 const uid=()=>"user-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const USER_ID=/^user-[a-z0-9-]+$/i;
+const isCustom=id=>USER_ID.test(text(id));
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const text=v=>String(v==null?"":v).trim();
@@ -31,7 +33,7 @@ function defaultsFor(def){
 }
 function normalize(raw={}){
   const id=text(raw.id)||uid();
-  if(!/^user-[a-z0-9-]+$/i.test(id))throw new Error("User module id must start with user-");
+  if(!isCustom(id))throw new Error("User module id must start with user-");
   const name=(text(raw.name||raw.displayName)||"UNTITLED MODULE").slice(0,40);
   const nodes=[],seen=new Set();
   for(const src of Array.isArray(raw.graph?.nodes)?raw.graph.nodes:[]){
@@ -245,6 +247,7 @@ function list(){try{const raw=JSON.parse(global.localStorage.getItem(STORE)||"[]
 function persist(items){try{global.localStorage.setItem(STORE,JSON.stringify(items));return true}catch(_){return false}}
 function get(id){return list().find(x=>x.id===id)||null}
 function save(raw){
+  if(raw?.id&&!isCustom(raw.id))throw new Error("Built-in modules cannot be edited or overwritten");
   const def=normalize(raw);validate(def);
   const items=list(),at=items.findIndex(x=>x.id===def.id);
   if(at>=0)items[at]={...def,createdAt:items[at].createdAt||def.createdAt};else items.push(def);
@@ -253,7 +256,7 @@ function save(raw){
 }
 function remove(id){const items=list().filter(x=>x.id!==id);return persist(items)}
 function register(def){
-  const C=MS.ModuleContract;if(!C)return false;
+  const C=MS.ModuleContract;if(!C||!isCustom(def?.id))return false;
   try{C.getDefinition(def.id);return false}catch(_){}
   const defaults=defaultsFor(def);
   C.define({
@@ -273,7 +276,7 @@ function register(def){
 }
 function registerAll(){const defs=list(),ok=[];for(const def of defs)try{if(register(def))ok.push(def.id)}catch(e){console.warn("User module",def.id,e)}return ok}
 function manifestRows(){const defs=list();return defs.map(row)}
-const api={STORE,TYPES,CONTROLS,PARAMS,ENUMS,JOB,workerSource,normalize,validate,list,get,save,remove,register,registerAll,manifestRows,row,surface,build,defaultsFor,paramRange,uid};
+const api={STORE,TYPES,CONTROLS,PARAMS,ENUMS,JOB,workerSource,normalize,validate,list,get,save,remove,register,registerAll,manifestRows,row,surface,build,defaultsFor,paramRange,uid,isCustom};
 MS.UserModules=Object.freeze(api);
 if(MS.ModuleContract)registerAll();
 })(window);

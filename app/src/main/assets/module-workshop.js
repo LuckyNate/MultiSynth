@@ -321,5 +321,7 @@ loadEl.addEventListener("change",()=>{if(!loadEl.value)return;const def=U.get(lo
 document.getElementById("wsEmbed").textContent=embedded?"SAVE RETURNS TO THE PATCH":"SAVE, THEN OPEN THE NODE GRAPH";
 window.addEventListener("resize",drawWires);
 nameEl.value=model.name;colorEl.value=model.color;scriptEl.value=model.script||"";renderList();renderNodes();
+const editId=new URLSearchParams(location.search).get("edit");
+if(editId){const def=U.get(editId);if(def)loadModel(def);else setStatus("ONLY USER MODULES CAN BE EDITED HERE","error")}
 if(!embedded)document.documentElement.dataset.standalone="1";
 })();
