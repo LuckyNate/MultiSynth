@@ -18,6 +18,8 @@
   function noteOff(index){Contract.noteOff(instance,MIDI_BASE_NOTE+index);}
 
   const transport=bank("TRANSPORT","ms-layout-transport"),timing=bank("TIMING","ms-layout-knobs"),slots=bank("16 SAMPLE PADS","ms-layout-steps"),libraryBank=bank("PCM LIBRARY","ms-layout-list"),params=bank("SELECTED SAMPLE","ms-layout-params"),steps=bank("32 STEPS","ms-layout-steps");
+  slots.classList.add("whitman-pads");steps.classList.add("whitman-steps");
+  slots.closest(".ms-module-bank")?.classList.add("whitman-padBank");steps.closest(".ms-module-bank")?.classList.add("whitman-stepBank");
 
   const record=mount(transport,{id:"record",control:"button",label:"RECORD INPUT"},{variant:"rect"});
   record.addEventListener("multisynth-control-button-press",()=>send({recording:true,recordSlot:selected()}));
@@ -61,7 +63,7 @@
 
   const stepNodes=[];
   for(let index=0;index<STEP_COUNT;index++){
-    const node=mount(steps,{id:`step-${index}`,control:"button",label:String(index+1)},{variant:"rect"});
+    const node=mount(steps,{id:`step-${index}`,control:"button",label:String(index+1)},{variant:"rect",height:36,corner:5});
     node.addEventListener("multisynth-control-button-tap",()=>{const sample=selected(),sequence=Array.from({length:STEP_COUNT},(_,step)=>slotAt(sample).sequence?.[step]?127:0);sequence[index]=sequence[index]?0:127;updateSample(sample,{sequence});});stepNodes.push(node);
   }
 
