@@ -1,3 +1,15 @@
-/* Plus One faces: splitter and merger carrier diagram. */
-.nodeVisualCard[data-face="router"] .nodeStyleArt,.nodeVisualCard[data-face="router"] .nodeStyleArt{top:58px;height:48px}
-.nodeVisualCard[data-face="router"]>.nodeBody,.nodeVisualCard[data-face="router"]>.nodeBody{padding-top:60px}
+/* Plus One faces: splitter and merger carrier diagram and channel rows. */
+.nodeVisualCard[data-face="router"] .nodeStyleArt{top:58px;height:48px}
+.nodeCard[data-face="router"]{--card-width:232px;--card-min-height:0}
+.routerBody{padding:50px 12px 12px;text-align:center}
+.routerRatio{font-size:22px;font-weight:900;letter-spacing:.05em;line-height:1;text-shadow:0 1px #000}
+.routerRatio span{display:block;margin-top:5px;font-size:9px;letter-spacing:.14em;opacity:.7}
+.routerChannels{margin-top:12px;text-align:left}
+.routerChannel{position:relative;height:44px;display:flex;align-items:center;border-top:1px solid #ffffff1f}
+.routerChannel:last-child{border-bottom:1px solid #ffffff1f}
+.routerRune{font-size:11px;font-weight:900;letter-spacing:.13em;color:#dfe9f5}
+.routerOut{justify-content:flex-end;padding-right:40px}
+.routerIn{padding-left:40px}
+.routerPort.in{left:-41px!important;top:50%!important;transform:translateY(-50%)!important}
+.routerPort.out{right:-41px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important}
+@media(max-width:600px){[data-face="router"]{--card-width:222px}}
