@@ -49,17 +49,26 @@ A.retuneModuleNote("quad",62,74);
 if(Math.abs(clickRetuneHz-880)>.001)throw new Error("performance ribbon did not retune finite CLICK repeater by musical pitch ratio");
 if(clickVoice.sources[0]===oldClickSource||clickVoice.sources[0]!==clickRepeater.source)throw new Error("performance ribbon did not adopt regenerated CLICK sample source");
 
-const localKeyboardFiles=[
+// The instrument faceplates share ONE keyboard bootstrap owner
+// (module-performance-keyboard.js) instead of four inline copies. The scope contract is
+// asserted on the owner as well as on the pages that mount it.
+const sharedKeyboardBootstrap="app/src/main/assets/module-performance-keyboard.js";
+const localKeyboardPages=[
   "app/src/main/assets/quadsynth.html",
   "app/src/main/assets/puresynth.html",
   "app/src/main/assets/no-quarter.html",
-  "app/src/main/assets/hook-and-ladder.html",
-  "app/src/main/assets/grain-liqour-editor.js",
-  "app/src/main/assets/rearranger-ui.js"
+  "app/src/main/assets/hook-and-ladder.html"
 ];
-for(const rel of localKeyboardFiles){
+for(const rel of localKeyboardPages){
   const text=fs.readFileSync(path.join(repo,rel),"utf8");
-  for(const required of ["noteOnTo?.(instance","noteOffTo?.(instance","retuneModuleNote?.(instance","panicModule?.(instance)"]){
+  if(!text.includes('src="module-performance-keyboard.js"'))throw new Error(`${rel} does not load the shared scoped keyboard bootstrap`);
+  const inline=[...text.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join("\n");
+  if(/PerformanceKeyboard/.test(inline))throw new Error(`${rel} still carries a second inline keyboard bootstrap`);
+}
+const localKeyboardSources=[sharedKeyboardBootstrap,"app/src/main/assets/grain-liqour-editor.js","app/src/main/assets/rearranger-ui.js"];
+for(const rel of localKeyboardSources){
+  const text=fs.readFileSync(path.join(repo,rel),"utf8");
+  for(const required of ["noteOnTo?.(instance","noteOffTo?.(instance","retuneModuleNote?.(instance","panicModule?.(instance"]){
     if(!text.includes(required))throw new Error(`${rel} keyboard missing scoped adapter: ${required}`);
   }
   if(/(?:PerformanceKeyboard|PK)\??\.mount\??\([^\n;]*\{audio:A\}/.test(text)||text.includes("K.mount(host,{audio:A})"))throw new Error(`${rel} keyboard still mounts the global broadcast audio API`);

@@ -79,6 +79,9 @@ jobs:
       - name: Clock architecture smoke
         run: node scripts/clock-smoke.mjs
 
+      - name: MIDI patch domain smoke
+        run: node tools/midi-patch-domain-smoke.mjs
+
       - name: Shared rotary smoke
         run: node tools/shared-rotary-smoke.mjs
 
@@ -117,6 +120,42 @@ jobs:
 
       - name: Sample utilities smoke
         run: node tools/sample-utilities-smoke.mjs
+
+      - name: Control Freak MIDI smoke
+        run: node tools/control-freak-midi-smoke.mjs
+
+      - name: Echo Canyon MIDI smoke
+        run: node tools/echo-canyon-midi-smoke.mjs
+
+      - name: LOWRIDER LFO MIDI smoke
+        run: node tools/lowrider-lfo-midi-smoke.mjs
+
+      - name: Unstable Diffusion MIDI smoke
+        run: node tools/unstable-diffusion-midi-smoke.mjs
+
+      - name: Keyless88 MIDI smoke
+        run: node tools/keyless88-midi-smoke.mjs
+
+      - name: No Quarter MIDI smoke
+        run: node tools/no-quarter-midi-smoke.mjs
+
+      - name: RanDrone MIDI smoke
+        run: node tools/randrone-midi-smoke.mjs
+
+      - name: Hookworm MIDI smoke
+        run: node tools/hookworm-midi-smoke.mjs
+
+      - name: Tapeworm MIDI smoke
+        run: node tools/tapeworm-midi-smoke.mjs
+
+      - name: Tail Gator MIDI smoke
+        run: node tools/tail-gator-midi-smoke.mjs
+
+      - name: MIDIchlorian MIDI smoke
+        run: node tools/midichlorian-midi-smoke.mjs
+
+      - name: Bluetooth Output MIDI smoke
+        run: node tools/bluetooth-output-midi-smoke.mjs
 
       - name: Granular family smoke
         run: node tools/granular-family-smoke.mjs

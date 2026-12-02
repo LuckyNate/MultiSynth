@@ -10,7 +10,7 @@ const ribbon=R.render({control:"ribbon",id:"stretchBlend",state:"stretchBlend",l
 const marker=ribbon.querySelector(".ms-ribbon-position"),face=ribbon.querySelector(".ms-control-face"),out=ribbon.querySelector(".ms-control-value");
 function text(){const pct=value*100;return pct<1?"STRETCH":pct>99?"TILE":Math.round(pct)+"% TILE"}
 function paint(){const pct=value*100;if(marker)marker.style.left=pct+"%";if(out)out.value=out.textContent=text()}
-function patch(v){value=Math.max(0,Math.min(1,v));paint();try{E.setModuleState(instance,{stretchBlend:value});A?.rebuild?.()}catch(e){console.error(e)}}
+function patch(v){value=Math.max(0,Math.min(1,v));paint();try{E.setModuleState(instance,{stretchBlend:value})}catch(e){console.error(e)}}
 function fromPoint(e){const r=face.getBoundingClientRect();patch((e.clientX-r.left)/Math.max(1,r.width));F?.move?.(ribbon,text(),e,{label:"STRETCH / TILE"})}
 let pid=null;face.addEventListener("pointerdown",e=>{e.preventDefault();pid=e.pointerId;try{face.setPointerCapture(pid)}catch(_){}fromPoint(e);F?.show?.(ribbon,text(),e,{label:"STRETCH / TILE"})});face.addEventListener("pointermove",e=>{if(e.pointerId===pid)fromPoint(e)});const end=e=>{if(pid==null||e.pointerId!==pid)return;pid=null;F?.hide?.(ribbon)};face.addEventListener("pointerup",end);face.addEventListener("pointercancel",end);face.addEventListener("lostpointercapture",()=>{pid=null;F?.hide?.(ribbon)});paint();
 })();

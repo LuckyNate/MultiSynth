@@ -68,18 +68,12 @@ The former Pulsynth, SinLadder, Razorback, Stinger, and LadderSynth family is re
 - Father Time
 - Whitman Sampler
 - Time Bandits
+- The Chopper
 - PureSynth
 - QuadSynth
 - Hook and Ladder
-
-### FUNCTIONALLY COMPLETE — APPEARANCE PASS REMAINS
-
-- The Chopper — capture, PCM-library loading, high-frequency/envelope-change auto chopping, manual cut editing, saving, and host-targeted MIDI control are functionally complete. Final appearance/polish pass remains.
-
-### REMAINING MIDI REBUILD MODULES — AUTHORITATIVE
-
-- Echo Canyon
 - Control Freak
+- Echo Canyon
 - LOWRIDER LFO
 - Unstable Diffusion
 - Keyless88
@@ -91,7 +85,18 @@ The former Pulsynth, SinLadder, Razorback, Stinger, and LadderSynth family is re
 - MIDIchlorian
 - Bluetooth Output
 
-This list is the authoritative remaining module set for the current MIDI rebuild pass. Modules not listed here are not remaining MIDI-rebuild targets.
+Each COMPLETE module above has real-MIDI behavior, complete CC mappings, the required
+MIDI IN/OUT graph jacks, UI/external-MIDI state parity, shared-transport timing where
+applicable, persistence and lifecycle cleanup, its own behavioral smoke in `tools/`, and
+a green full CI run.
+
+### REMAINING MIDI REBUILD MODULES — AUTHORITATIVE
+
+- None.
+
+The authoritative remaining set is empty. `TEST MODULE` remains the development harness
+and `Gene Sequencer` remains an approved but unregistered planned module; neither is a
+remaining rebuild target.
 
 `TEST MODULE` is the canonical development/control verification harness rather than a production-module rebuild target.
 
@@ -138,12 +143,17 @@ The module includes a minimal sine/saw/square internal carrier for direct auditi
 
 Controls: 32 step-select buttons, performance keyboard, step length, rest/clear, loop length, division, play/stop, reset, sine/saw/square selection, selected note/velocity readout and playback-position indication. Playback follows `PatchTransport`; it must not create a private scheduler.
 
-### The Chopper — FUNCTIONALLY COMPLETE
+### The Chopper — COMPLETE
 PCM chopping utility. It loads recorded samples from the PCM library and can record either microphone audio or incoming Carrier audio. Its existing automatic slicing behavior is preserved: chop boundaries are found from the current high-frequency/envelope-change analysis, with manual waveform cut editing available afterward.
 
 The Chopper is not a MIDI performance instrument and does not expose MIDI IN or MIDI OUT graph jacks. MIDI support is host-targeted control of the utility's existing actions rather than a new playback path: CC16 controls auto sensitivity, CC17 triggers AUTO FIND SAMPLES, CC18 clears cuts, CC19 saves chops, CC20 saves the whole source, CC21 gates microphone recording, and CC22 gates Carrier/input recording.
 
-Functional behavior is complete. Appearance will receive a final dedicated cleanup/polish pass.
+Functional behavior is complete and the dedicated appearance/polish pass is done: the waveform
+monitor is a shared module bank instead of bespoke screen chrome, the panel palette is a single
+set of module-owned `--chopper-*` properties, AUTO SENSITIVITY uses the canonical knob with its
+lock path instead of a hand-rolled drag, external state (CC16/restore) now repaints the same
+visible knob and buttons, and the wave monitor scales on phone heights instead of a fixed
+190px. No canonical control was changed.
 
 ### Sample Surgery
 Sample editor for trimming, boundaries, gain, audition and processing. MIDI controls the same editor state/actions as the front panel; audition uses real note semantics where applicable.
@@ -181,20 +191,61 @@ Used-plus-one Carrier merger. Multiple active inputs combine into one controllab
 ### Denzel's Equalizer
 Carrier EQ processor. Exposed band gain/frequency/Q, bypass and expression are controlled by explicit real MIDI mappings.
 
-### Echo Canyon
-Delay processor with free and synchronized operation. Delay parameters use MIDI CC; synchronized divisions derive from F8/FA/FB/FC shared transport rather than a private timer.
+### Echo Canyon — COMPLETE
+Delay processor with free and synchronized operation. Carrier in/out. MIDI IN receives
+CC7 level, CC11 expression, CC16 wetness (CENOTE ↔ DESERT), CC17 openness (CAVE ↔ CANYON),
+CC18 distance and CC19 reflections; Note On and CC64 are not consumed. Synchronized delay
+times derive from the shared 24-PPQN `PatchTransport` pulse stream through a division
+selector (1/1–1/32) rather than a module timer; free mode ignores transport tempo. The
+previous private `setInterval` water animation is gone—the same subscription drives it.
+State (acoustic fields, sync/division, level/expression) persists and `destroy` releases
+the subscription. Smoke: `tools/echo-canyon-midi-smoke.mjs`.
 
-### Control Freak
-Dedicated real-MIDI controller surface. Generates and receives actual Note, CC, Pitch Bend, pressure, sustain, expression and Program Change messages for internal or external targets.
+### Control Freak — COMPLETE
+Dedicated real-MIDI controller surface and the deliberate hardware MIDI liaison. Hardware
+MIDI enters here, its mapped controls become normal MIDI, and its MIDI OUT can be patched
+to any MIDI consumer—nothing is broadcast patch-wide. Generates real Note On/Off (pads
+36–51 with velocity), CC, Pitch Bend (14-bit), Channel Pressure, Sustain (CC64) and
+Program Change. Mapped controls: CC1 mod, CC11 expression, CC12/13 XY, CC16–23 knobs,
+CC24–31 faders, CC64 sustain, CC74 ribbon. CC120/123 panic clears held/sustained pads and
+emits All Notes Off on its patched routes. It is a generator, not a note-input module, so
+it declares no `noteInput` capability. Smoke: `tools/control-freak-midi-smoke.mjs`.
 
-### LOWRIDER LFO
-MIDI modulation generator. Output is a configured real MIDI message such as CC, Pitch Bend or Pressure; synchronized phase/rate follows shared realtime transport.
+### LOWRIDER LFO — COMPLETE
+Ultra-wide (1/60 Hz–20 kHz) MIDI modulation generator. Carrier output is unchanged; MIDI
+OUT emits a configured real message—CC (0–127, centred 64), Pitch Bend (14-bit) or Channel
+Pressure—only over patched MIDI routes, at most ~30 messages/second. Synchronized phase and
+rate derive from `PatchTransport.subscribeScheduledPulse` lookahead (division 1/1–1/32);
+free mode uses the Hz rate. MIDI IN: CC76 rate, CC77 depth, CC16 offset, CC120/123 panic.
+The retired `cv()` hook is removed. Smoke: `tools/lowrider-lfo-midi-smoke.mjs`.
 
-### Unstable Diffusion
-Experimental playable instrument/processor with normal real-MIDI performance semantics: Note On/Off + velocity, Pitch Bend, modulation, expression, sustain where applicable and explicit parameter CCs.
+### Unstable Diffusion — COMPLETE
+Experimental playable instrument/processor. Carrier in/out, live-noise/jack equal-power
+carrier mix and hold-record-to-PCM are unchanged. Real performance semantics: Note On/Off
+with velocity gating a voice and retuning the resonant bank, Pitch Bend retuning active
+voices, CC1 modulation, CC7 level, CC11 expression, CC64 sustain, CC16–25 for the ten
+diffusion parameters, CC26 record gate, CC120/123 panic. State persists without transient
+recording/voice fields. Smoke: `tools/unstable-diffusion-midi-smoke.mjs`.
 
-### Keyless88
-Alternative performance instrument surface with conventional real-MIDI semantics. Its unusual physical interface does not create a private event protocol.
+### Keyless88 — COMPLETE
+Alternative continuous performance surface (A0–C8, X pitch, Y amplitude, glide, in/out
+level, upstream Carrier plus sine fallback) with conventional real-MIDI semantics—the
+physical interface adds no private protocol. Note On sets pitch and velocity-derived
+amplitude with last-note priority; Note Off never hard-stops the continuous source.
+MIDI IN: Pitch Bend, CC1 modulation, CC5 portamento, CC7 output level, CC11 expression,
+CC120/123 All Notes Off; CC64 is deliberately refused because there is no envelope. MIDI
+OUT emits touch-originated Note On/Off and Pitch Bend only over patched routes. Smoke:
+`tools/keyless88-midi-smoke.mjs`.
+
+### No Quarter — COMPLETE
+Electric-piano-style polyphonic instrument with a Rhodes tine/tone-bar voice model in the
+shared DSP layer. Note On/Off with velocity, Pitch Bend retuning active voices, CC1
+modulation, CC7 level, CC11 expression, CC64 sustain and its character parameters:
+CC16 sustain level, CC17 clean, CC18 bell, CC19 bark, CC20 noise, CC21–26 crackle family,
+CC27 carrier, CC71 haunt, CC72 release, CC73 attack, CC74 brightness (inverse darkness),
+CC75 decay, CC76 current, CC77 water, CC120/123 panic. CC70 is no longer repurposed. The
+faceplate now reads `ModuleContract` instead of the retired Module Builder catalog, so its
+ADSR and character knobs actually mount. Smoke: `tools/no-quarter-midi-smoke.mjs`.
 
 ### TEST MODULE
 Canonical control and MIDI verification harness. Exercises real shared controls, gestures, bindings and legitimate MIDI message types. It is not a production instrument.
@@ -214,29 +265,83 @@ Each active rung receives the accumulated output from the previous rung and comb
 
 Real MIDI performance follows the established synth-family pattern: Note On/Off + velocity, Pitch Bend, CC1 modulation, CC7 level, CC11 expression, CC64 sustain, ADSR controls and Program Change/state persistence. Dynamic rung state must persist and live changes must apply to active voices without rebuilding the patch graph.
 
-Feature behavior is COMPLETE. UI requires a dedicated cleanup/polish pass. In particular, enumerated knobs must display the selected enumerated value on their label rather than the underlying numeric index/value.
+Feature behavior is COMPLETE and the UI cleanup/polish pass is done: enumerated rung knobs now
+display the selected value's name (OPERATOR reads ADD / SUBTRACT / MULTIPLY / AM / FM, WAVE reads
+SINE / PULSE / RAZOR / STINGER, OCTAVE reads the signed octave) instead of the numeric index, and
+the rung controls repaint from `multisynth-state-sync` when a rung changes or external state
+(MIDI/restore) moves them. The change is composition-only; canonical controls and rung state are
+untouched.
 
-### No Quarter
-Electric-piano-style polyphonic instrument. Real MIDI controls notes, velocity, pitch, sustain, expression and its tone/character parameters; instrument-specific DSP remains the reason it differs from the generic synth pattern.
+### Randrone — COMPLETE
+Generative drone instrument. When a Carrier is patched it randomizes the carrier; otherwise
+it generates events, and both paths follow the shared 24-PPQN transport through
+`subscribeScheduledPulse` division lookahead. Note On produces exactly one random event with
+velocity shaping; Note Off is consumed. MIDI IN: Pitch Bend (±2 octaves on generated
+material), CC1 chaos, CC7 level, CC11 expression, CC16 activity, CC17 density, CC18 length,
+CC19 pitch, CC20 bright, CC21 noise, CC22 drift, CC23 probability, CC120/123 panic. CC64 is
+refused—random events have no envelope to sustain. Smoke: `tools/randrone-midi-smoke.mjs`.
 
-### Randrone
-Generative drone instrument. Notes, pitch, modulation/expression and explicit parameter CCs control the generator; synchronized automatic changes follow shared transport.
+### Hookworm — COMPLETE
+Live granular echo/loop processor (worklet engine, mic capture, segment length, repeats,
+stretch↔tile, segment speed, input level). Added real-MIDI-addressable record/loop gate,
+grain density, feedback, reverse and mix. MIDI IN: CC7 mix, CC11 input level, CC16 segment
+length, CC17 repeats, CC18 stretch blend, CC19 segment speed, CC20 grain density, CC21
+feedback (CC1 aliased), CC22 loop gate, CC23 reverse, CC120/123 panic (clear loop, close
+gate). Synchronized grain boundaries derive from `subscribeScheduledPulse` and are posted to
+the worklet as transport-derived segment lengths; free mode keeps the ms length. The
+stretch ribbon no longer calls `NodeAudioGraph.rebuild()` during movement. Smoke:
+`tools/hookworm-midi-smoke.mjs`.
 
-### Hookworm
-Live granular echo/loop processor. Record/loop/grain/stretch/feedback/speed/reverse/mix functions are real-MIDI addressable; synchronized operation follows shared transport.
+### Tapeworm — COMPLETE
+Literal continuously cycling tape-loop machine: motor speed, 1–10 s revolution, record and
+playback heads sharing speed, falloff, mic capture. Added tape transport state (play,
+record, reverse, feedback, mix, clear) implemented in the worklet. MIDI IN: CC7 output
+level, CC11 input level, CC16 falloff, CC17 feedback, CC18 mix, CC19 reverse, CC20 record
+gate, CC21 play, CC22 clear, CC120/123 panic (stop recording); CC64 refused. Synchronized
+loop length derives from the shared transport grid, clamped to the physical 1 s minimum.
+Smoke: `tools/tapeworm-midi-smoke.mjs`.
 
-### Tapeworm
-Literal continuously cycling tape-loop machine. Record/play/stop/clear/reverse/speed/feedback/length/level are MIDI-addressable; synchronized operation follows shared transport.
+### Tail Gator — COMPLETE
+Terminal Carrier routing module with an explicit automotive output terminal, normalizer,
+tail lift and additive car/Bluetooth routing. Destination, level and mute are now real
+module state with a level and expression gain stage and a hard mute. MIDI IN: CC7 level,
+CC11 expression, CC16 mute, CC120/123 panic (mute + disarm + remove branch). Arming the
+external output is deliberately front-panel only—no CC sequence can arm it—and restore
+always comes back disarmed. The faceplate now mounts the shared editor. Smoke:
+`tools/tail-gator-midi-smoke.mjs`.
 
-### Tail Gator
-Terminal Carrier routing module. Destination, level and mute are MIDI-addressable; it performs routing rather than synthesis.
+### MIDIchlorian — COMPLETE
+Physical MIDI output and event-recorder path. Patched MIDI IN is the only source (the old
+global module-event broadcast is removed), it forwards ordinary channel messages through
+the native bridge, and it refuses every System/Realtime status so F8/FA/FB/FC can never be
+duplicated—Father Time stays the sole realtime bridge. Channel filter (omni or 1–16), thru
+switch, a bounded 512-message recorder of real `{status,data1,data2,time}` and transport-
+scheduled playback. MIDI IN: CC16 enabled, CC17 recording, CC18 clear, CC19 playback, CC20
+thru; channel selection stays a panel control because no defined standard CC exists for it.
+Smoke: `tools/midichlorian-midi-smoke.mjs`.
 
-### MIDIchlorian
-Physical MIDI output/event-recorder path. It forwards ordinary MIDI channel/performance traffic through the native MIDI bridge. Father Time remains the sole physical F8/FA/FB/FC realtime-clock bridge so output modules cannot double-clock external devices.
-
-### Bluetooth Output
-Terminal audio-routing module for supported Android/Bluetooth output destinations. Device selection, level and mute are explicit module state; it does not create musical timing or synthesis.
+### Bluetooth Output — COMPLETE
+Terminal audio-routing module for supported Bluetooth/system output destinations, additive
+and non-car (car endpoints stay Tail Gator-gated). Device selection, level, expression and
+mute are explicit module state; the chosen sink is now honoured by the routing authority
+instead of always taking the first connected Bluetooth sink. MIDI IN: CC7 level, CC11
+expression, CC16 mute, CC17 previous sink, CC18 next sink, CC120/123 panic (mute). The
+surface uses canonical `screen`/`button`/`knob`/`switch` controls through the shared editor;
+the bespoke text-only inline editor is gone. Smoke: `tools/bluetooth-output-midi-smoke.mjs`.
 
 ## Completion rule
 
 The current MIDI rebuild pass is finished when the modules in the authoritative remaining list above have each been explicitly closed with relevant smoke coverage and a green full CI/build. Modules not in that list are not remaining MIDI-rebuild targets.
+
+The authoritative remaining list is now empty: all twelve modules were rebuilt, each with
+its own behavioral smoke registered in `.github/workflows/build-apk.yml`, plus the Phase 0
+MIDI patch-domain smoke (`tools/midi-patch-domain-smoke.mjs`).
+
+## Patch-domain note
+
+MIDI is a third patch domain alongside Carrier and Clock (`docs/APP_ARCHITECTURE.md` §16).
+Father Time exposes Clock jacks and the physical realtime bridge, not a patchable graph MIDI
+jack: its earlier `midiInput`/`midiOutput` capability flags were removed because no graph
+MIDI message ever flowed through them, and a visible jack that cannot be used is a defect.
+Clock routing remains the way to patch timing; MIDI routing carries channel/performance
+messages.

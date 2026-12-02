@@ -3,7 +3,7 @@ import path from "node:path";
 
 const ROOT=path.resolve("app/src/main/assets");
 const SHARED_CSS=new Set(["control-surface.css","control-performance-keyboard.css"]);
-const FINISHED_MODULES=new Set(["live-wire","beat-red","father-time","ws","time-bandits","the-chopper","sample-surgery","sample-library","big-deal","big-mouth","grain-liqour","been-served","garage-band","master-of-levels","denzels-equalizer","echo-canyon","control-freak","lowrider-lfo","unstable-diffusion","puresynth","quadsynth","pulsynth","sinladder","razorback","stinger","no-quarter","randrone","hookworm","tapeworm","tail-gator","bluetooth-output"]);
+const FINISHED_MODULES=new Set(["live-wire","father-time","whitman-sampler","time-bandits","the-chopper","sample-surgery","sample-library","big-deal","big-mouth","grain-liqour","been-served","garage-band","master-of-levels","denzels-equalizer","echo-canyon","control-freak","lowrider-lfo","unstable-diffusion","puresynth","quadsynth","no-quarter","keyless88","midichlorian","randrone","hookworm","tapeworm","tail-gator","bluetooth-output"]);
 const DELETED_LAYERS=["console-fit.css","device-controls.css","control-ribbon.css","module-ui-primitives.js","direct-controls.js"];
 const FORBIDDEN_RUNTIME=/\b(?:ModuleUI|rackKnob|deviceKnob|bmKnob|rdKnob|lrKnob|verticalRibbon(?:Control|Track|Thumb)|knobControl)\b/;
 const RAW_HARDWARE=/<(?:input|select)\b[^>]*(?:type=["'](?:range|checkbox|radio)["'])?[^>]*>|<button\b/i;

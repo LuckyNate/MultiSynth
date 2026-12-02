@@ -41,7 +41,7 @@
       const edgeId=hit.dataset.edgeId;
       const path=hit.previousElementSibling;
       if(!path?.classList?.contains("nodeWire")||path.dataset.cableStyled==="1")continue;
-      const [color,dark]=pairFor(edgeId);
+      const domain=path.classList.contains("midi")?"midi":path.classList.contains("clock")?"clock":"carrier",[color,dark]=domain==="midi"?["#7dff9a","#2f6b42"]:domain==="clock"?["#ffd95a","#8a6c25"]:pairFor(edgeId);
       path.dataset.cableStyled="1";
       path.style.stroke=color;
       path.style.opacity=".94";
