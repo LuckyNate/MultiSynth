@@ -8,7 +8,7 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -188,3 +188,23 @@ jobs:
         with:
           name: MultiSynth-build-${{ github.run_number }}
           path: app/build/outputs/apk/release/MultiSynth-build-${{ github.run_number }}.apk
+
+      # Main-branch builds publish a release so a sideload updater on the phone
+      # has a feed to read. Artifacts need a signed-in session and arrive as a
+      # zip, so they cannot serve as an update channel.
+      - name: Publish release for this build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          APK="app/build/outputs/apk/release/MultiSynth-build-${RUN_NUMBER}.apk"
+          TAG="build-${RUN_NUMBER}"
+          NOTES="versionCode ${RUN_NUMBER} · versionName 1.${RUN_NUMBER} · sideload MultiSynth-build-${RUN_NUMBER}.apk on Android. Same signing key as earlier builds, so it updates in place."
+          gh release create "$TAG" "$APK" \
+            --target "$CURRENT_SHA" \
+            --title "MultiSynth build ${RUN_NUMBER}" \
+            --notes "$NOTES" \
+            --latest \
+          || gh release upload "$TAG" "$APK" --clobber
