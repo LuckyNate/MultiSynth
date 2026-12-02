@@ -1,0 +1,86 @@
+/* Node card contract — one structure for every card.
+   Cards declare capability switches (carrier / midi / clock / data-rail) and a data-face.
+   Colourways, artwork and face-only body decoration belong in node-card-skins.css. */
+
+.nodeCard{
+  --card-width:220px;
+  --card-min-height:136px;
+  --card-radius:14px;
+  --card-bg:#12181e;
+  --card-border:#394b58;
+  --card-border-width:2px;
+  --card-color:#eef7fb;
+  --card-divider:#2b3942;
+  --card-selected:#aeefff;
+  --card-shadow:0 12px 28px #0008;
+  --rail-space:60px;
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  width:var(--card-width);
+  min-height:var(--card-min-height);
+  background:var(--card-bg);
+  border:var(--card-border-width) solid var(--card-border);
+  border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow);
+  color:var(--card-color);
+  user-select:none;
+  touch-action:none;
+  z-index:2;
+}
+.nodeCard.selected{border-color:var(--card-selected);box-shadow:0 0 0 2px #aeefff55,var(--card-shadow)}
+.nodeCard.dragging{box-shadow:0 18px 36px #000b;z-index:3}
+.nodeCard[data-rail="1"]{padding-bottom:var(--rail-space)}
+.nodeCard[data-rail="1"] .nodePort.carrier{top:calc(50% - 29px)}
+
+.nodeHead{padding:10px 14px;border-bottom:1px solid var(--card-divider)}
+.nodeHead strong{display:block;letter-spacing:.08em}
+.nodeHead small{opacity:.65}
+.nodeBody{flex:1 1 auto;padding:10px 14px;font-size:12px;opacity:.8}
+.nodeDelete{
+  position:absolute;right:7px;top:7px;width:34px;height:34px;min-width:0;padding:0;border-radius:50%;
+  border:2px solid #78424a;background:#2a1115;color:#ffd7dc;font-size:23px;font-weight:900;line-height:28px;
+  box-shadow:0 2px 7px #0009;touch-action:manipulation;z-index:8;
+}
+.nodeDelete:active{background:#ff6075;color:#160307;border-color:#ffd7dc}
+
+/* Jacks: carrier lives on the side edges; MIDI and clock live on the bottom rail. */
+.nodePort{position:absolute;width:52px;height:52px;padding:0;border:0;background:transparent;top:auto;transform:none;z-index:4;touch-action:none;overflow:visible}
+.nodePort:before{content:"";position:absolute;left:9px;top:9px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#020202 0 22%,#111 23% 31%,#6e7377 32% 39%,#c7c9ca 40% 48%,#5b6063 49% 58%,#202326 59% 67%,#08090a 68% 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 4px #000,0 1px 1px #fff2,0 2px 4px #000b}
+.nodePort:after{content:"";position:absolute;left:18px;top:18px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 44% 42%,#010101 0 48%,#16191b 50% 68%,#000 70% 100%);box-shadow:inset 0 1px 3px #000,0 0 1px #8c939855}
+.nodePort.in{left:-26px}
+.nodePort.out{right:-26px}
+.nodePort.carrier{top:50%;transform:translateY(-50%)}
+.nodePort.active:before{background:radial-gradient(circle at 50% 50%,#080705 0 22%,#17130b 23% 31%,#9d8643 32% 39%,#e7cc72 40% 48%,#78642d 49% 58%,#292313 59% 67%,#08090a 68% 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 4px #000,0 0 9px #ffd95a,0 2px 4px #000b}
+.nodePort.active:after{background:#151005;box-shadow:inset 0 1px 3px #000,0 0 4px #ffd95a88}
+
+.nodeMidiRail{position:absolute;z-index:5;left:8px;right:8px;bottom:6px;height:52px;display:flex;align-items:flex-end;gap:8px;padding:5px 2px 2px;border-top:1px solid #ffffff26;background:linear-gradient(#ffffff08,#0000);border-radius:0 0 12px 12px}
+.nodeMidiRail .nodePort{position:relative;inset:auto;width:auto;height:42px;min-width:40px;padding:0 1px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:none}
+.nodeMidiRail .nodePort:before{position:relative;left:auto;top:auto;width:28px;height:28px;flex:0 0 auto}
+.nodeMidiRail .nodePort:after{position:absolute;left:9px;top:9px;width:10px;height:10px}
+.nodeMidiRail .nodePort.in+.nodePort.out{margin-left:auto}
+.nodeJackLabel{font:800 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:#c8d4dc;white-space:nowrap;pointer-events:none}
+.nodeMidiRail .nodePort.midi .nodeJackLabel{color:#a8ffbf}
+.nodeMidiRail .nodePort.clock .nodeJackLabel{color:#ffe9a3}
+.dynamicPort .nodeJackLabel{position:absolute;top:50%;transform:translateY(-50%);font-size:8px;opacity:.75}
+.dynamicPort.in .nodeJackLabel{left:38px}
+.dynamicPort.out .nodeJackLabel{right:38px}
+
+/* Signal colours */
+.nodePort.midi:before{background:radial-gradient(circle,#031006 0 31%,#0a1d10 32% 45%,#7be59a 46% 55%,#2f6b42 56% 68%,#0c1a11 69% 100%)}
+.nodePort.midi.active:before{box-shadow:inset 0 0 2px #000,0 0 7px #7dff9a,0 1px 2px #000c;background:radial-gradient(circle,#7dff9a 0 22%,#0a1d10 23% 45%,#b7ffca 46% 55%,#2f6b42 56% 68%,#0c1a11 69% 100%)}
+.nodePort.clock:before{background:radial-gradient(circle,#100d03 0 31%,#1d1808 32% 45%,#d8bd63 46% 55%,#6b5c26 56% 68%,#1a1608 69% 100%)}
+.nodePort.cv{bottom:0}
+.nodePort.cv:before{background:radial-gradient(circle,#020304 0 31%,#0b0e10 32% 45%,#b08cff 46% 55%,#604b88 56% 68%,#171b1e 69% 100%)}
+.nodePort.cv.active:before{box-shadow:inset 0 0 2px #000,0 0 7px #b08cff,0 1px 2px #000c;background:radial-gradient(circle,#b08cff 0 22%,#0b0e10 23% 45%,#c9b2ff 46% 55%,#604b88 56% 68%,#171b1e 69% 100%)}
+
+.nodeWires{z-index:6}
+.nodeWire.cv{stroke:#b08cff}
+.nodeWire.carrier{stroke:#88dfff}
+.nodeWire.midi{stroke:#7dff9a;stroke-dasharray:11 7}
+.nodeWire.clock{stroke:#ffd95a;stroke-dasharray:4 9}
+.nodeConnectionGhost.cv{stroke:#b08cff}
+.nodeConnectionGhost.carrier{stroke:#ffd95a}
+.nodeConnectionGhost.midi{stroke:#7dff9a}
+.nodeConnectionGhost.clock{stroke:#ffd95a}
+.nodeCableEnd{filter:drop-shadow(0 1px 2px #000b)}
