@@ -6,7 +6,7 @@ if(!shell||!frame)return;
 const openBtn=document.getElementById("openModuleWorkshop"),closeBtn=document.getElementById("closeNodeModuleWorkshop");
 function open(){
   try{MS.NodeModuleEditor?.close?.()}catch(_){}
-  if(!frame.src||frame.src==="about:blank")frame.src="module-workshop.html?embedded=1";
+  if(!frame.src||frame.src==="about:blank")frame.src="module-workshop.html?embedded=1&v=5";
   shell.classList.remove("hidden");
   try{global.MultiSynthNodePlane?.render?.()}catch(_){}
 }

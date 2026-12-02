@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MultiSynth Module Workshop</title><link rel="stylesheet" href="module-workshop.css?v=1"></head><body><main class="wsApp">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MultiSynth Module Workshop</title><link rel="stylesheet" href="module-workshop.css?v=5"></head><body><main class="wsApp">
 <header class="wsTop">
   <div class="wsBrand"><small>MULTISYNTH · MODULE LAB</small><strong>BUILD A MODULE</strong></div>
   <label class="wsField wsName">NAME <input id="wsName" type="text" maxlength="28" spellcheck="false" value="NEW MODULE"></label>
@@ -8,24 +8,27 @@
   <button id="wsAudition" type="button" class="wsBtn">AUDITION</button>
   <button id="wsSave" type="button" class="wsBtn primary">SAVE MODULE</button>
 </header>
-<section class="wsPalette" aria-label="Primitive palette">
-  <span class="wsPaletteLabel">CONTROLS</span>
-  <button type="button" data-add-control="knob">KNOB</button>
-  <button type="button" data-add-control="fader">FADER</button>
-  <button type="button" data-add-control="button">BUTTON</button>
-  <button type="button" data-add-control="switch">SWITCH</button>
-  <span class="wsPaletteLabel">AUDIO</span>
-  <button type="button" data-add-node="osc">OSC</button>
-  <button type="button" data-add-node="noise">NOISE</button>
-  <button type="button" data-add-node="filter">FILTER</button>
-  <button type="button" data-add-node="gain">GAIN</button>
-  <button type="button" data-add-node="delay">DELAY</button>
-  <button type="button" data-add-node="output">OUTPUT</button>
-</section>
 <div class="wsMain">
+  <aside class="wsPalette" aria-label="Primitive parts">
+    <div class="wsPaletteTitle">PARTS</div>
+    <div class="wsPaletteLabel">CONTROLS</div>
+    <button type="button" class="wsPart" draggable="false" data-add-control="knob"><span class="wsPartIcon">◉</span><span>KNOB</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-control="fader"><span class="wsPartIcon">▮</span><span>FADER</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-control="button"><span class="wsPartIcon">▭</span><span>BUTTON</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-control="switch"><span class="wsPartIcon">⇄</span><span>SWITCH</span></button>
+    <div class="wsPaletteLabel">AUDIO</div>
+    <button type="button" class="wsPart" draggable="false" data-add-node="osc"><span class="wsPartIcon">∿</span><span>OSC</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-node="noise"><span class="wsPartIcon">✳</span><span>NOISE</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-node="filter"><span class="wsPartIcon">⌁</span><span>FILTER</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-node="gain"><span class="wsPartIcon">◒</span><span>GAIN</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-node="delay"><span class="wsPartIcon">⋯</span><span>DELAY</span></button>
+    <button type="button" class="wsPart" draggable="false" data-add-node="output"><span class="wsPartIcon">◗</span><span>OUTPUT</span></button>
+    <p class="wsPaletteHint">DRAG A PART ONTO THE BOARD · IT SNAPS TO THE GRID</p>
+  </aside>
   <section class="wsCanvasScroll" id="wsScroll">
     <div class="wsCanvas" id="wsCanvas">
       <svg class="wsWires" id="wsWires" aria-hidden="true"></svg>
+      <div class="wsSnapPreview" id="wsSnapPreview" hidden><span>SNAP</span></div>
     </div>
   </section>
   <aside class="wsSide">
@@ -36,13 +39,14 @@
     <p class="wsHint">Runs in an isolated worker. Define <code>tick(state, params)</code> and return numeric parameter overrides, for example <code>{"filter1.cutoff": 400 + state.tone * 4000}</code>. No DOM or network.</p>
     <textarea id="wsScript" class="wsScript" spellcheck="false" placeholder="function tick(state, params) {
   return {};
-}"></textarea>
+}
+"></textarea>
     <div class="wsSideHead">HOW TO WIRE</div>
     <p class="wsHint"><b class="cyan">CYAN</b> audio out → audio in. <b class="amber">AMBER</b> control out → parameter jack. Exactly one OUTPUT is required.</p>
   </aside>
 </div>
-<footer class="wsFoot"><span id="wsStatus">READY · BUILD, WIRE, AUDITION, SAVE</span><span id="wsEmbed">SAVE RETURNS TO THE PATCH</span></footer>
+<footer class="wsFoot"><span id="wsStatus">READY · DRAG PARTS, WIRE, AUDITION, SAVE</span><span id="wsEmbed">SAVE RETURNS TO THE PATCH</span></footer>
 </main>
-<script src="user-modules.js?v=1"></script>
-<script src="module-workshop.js?v=1"></script>
+<script src="user-modules.js?v=5"></script>
+<script src="module-workshop.js?v=5"></script>
 </body></html>
