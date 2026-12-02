@@ -16,12 +16,12 @@
 .alchemyHead{padding:11px 15px 9px;border-bottom:3px ridge #4b2b14;background:#6d4325cc;text-shadow:0 1px #d9ad6e;color:#211006}
 .alchemyHead strong{font-family:Georgia,serif;font-size:18px;letter-spacing:.09em}
 .alchemyHead small{font-family:Georgia,serif;font-weight:700;letter-spacing:.18em}
-.alchemyPlate{padding:8px 12px 12px}
-.alchemyChannel{height:50px;display:grid;grid-template-columns:22px 1fr 34px 34px;gap:7px;align-items:center;border-top:1px solid #3b210f88;border-bottom:1px solid #bf8b4f55}
-.alchemyRune{font-family:Georgia,serif;font-weight:900;text-align:center;color:#2b1608}
+.alchemyPlate{padding:10px 12px 12px}
+.alchemyChannel{position:relative;height:50px;display:flex;align-items:center;padding-left:44px;border-top:1px solid #3b210f88;border-bottom:1px solid #bf8b4f55}
+.alchemyRune{font-family:Georgia,serif;font-weight:900;text-align:left;letter-spacing:.06em;color:#2b1608}
 .alchemyLevel{width:100%;height:30px;accent-color:#3a1f0d;touch-action:none}
 .alchemyMS{height:34px;border:2px outset #a5723e;border-radius:4px;background:#6a4224;color:#ead3aa;font-family:Georgia,serif;font-weight:900;box-shadow:inset 0 0 0 1px #3c210f}
 .alchemyMS.on{background:#2f1709;color:#ffd889;border-style:inset;box-shadow:inset 0 0 8px #000,0 0 8px #e2a44766}
-.alchemyInputPort{left:-23px!important;transform:translateY(-50%)}
+.alchemyInputPort{left:-41px!important;top:50%!important;transform:translateY(-50%)!important}
 .alchemyInputPort:before{background:radial-gradient(circle,#120b06 0 31%,#24150c 32% 45%,#b78b56 46% 55%,#6f4c2b 56% 68%,#2c170b 69% 100%)}
 @media(max-width:600px){[data-face="alchemy"]{--card-width:270px}}
