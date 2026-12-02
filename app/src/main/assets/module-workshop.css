@@ -1,0 +1,83 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#080b0d;color:#e8f4f7;font-family:system-ui,sans-serif}
+.wsApp{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(circle at 30% 0,#13232a,#080b0d 60%)}
+.wsTop{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#10181d;border-bottom:1px solid #2c424b;flex-wrap:wrap}
+.wsBrand{display:flex;flex-direction:column;gap:2px;margin-right:6px;min-width:120px}
+.wsBrand small{color:#6fcbd8;font-size:9px;letter-spacing:.15em}
+.wsBrand strong{font-size:15px;letter-spacing:.1em}
+.wsField{display:flex;align-items:center;gap:5px;color:#7c9aa3;font-size:9px;letter-spacing:.1em}
+.wsField input{height:30px;border:1px solid #38525d;border-radius:5px;background:#0a1215;color:#e8f4f7;padding:4px 7px;font:700 11px system-ui}
+.wsName input{width:132px}
+.wsColor input{width:38px;padding:2px}
+.wsLoad select{height:30px;max-width:150px;border:1px solid #38525d;border-radius:5px;background:#0a1215;color:#cfe8ee;font:700 10px system-ui}
+.wsBtn{min-height:32px;padding:6px 10px;border:1px solid #3b5a66;border-radius:6px;background:#122128;color:#b7edf4;font:900 10px/1 system-ui;letter-spacing:.09em}
+.wsBtn.primary{background:#72d6e2;color:#061215;border-color:#b7f7ff}
+.wsBtn.danger{color:#ffb1a3;border-color:#6d3b35;background:#211311}
+.wsBtn:disabled{opacity:.35}
+.wsBtn:active:not(:disabled){transform:translateY(1px)}
+.wsPalette{display:flex;align-items:center;gap:5px;padding:6px 10px;overflow-x:auto;background:#0c1317;border-bottom:1px solid #223740;scrollbar-width:thin}
+.wsPaletteLabel{flex:0 0 auto;color:#6f8b94;font-size:9px;letter-spacing:.13em;margin:0 3px 0 7px}
+.wsPalette button{flex:0 0 auto;min-height:30px;padding:5px 9px;border:1px solid #314c57;border-radius:5px;background:#111e24;color:#a9dce6;font:900 9px/1 system-ui;letter-spacing:.08em}
+.wsPalette button:active{background:#75d8e4;color:#061214}
+.wsMain{display:grid;grid-template-columns:minmax(0,1fr) 286px;min-height:0}
+.wsCanvasScroll{position:relative;overflow:auto;min-height:0;background:#070b0d;touch-action:pan-x pan-y}
+.wsCanvas{position:relative;width:1020px;height:660px;background-color:#090f12;background-image:radial-gradient(#1b343d 1px,transparent 1px);background-size:22px 22px}
+.wsWires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wsWire{fill:none;stroke-width:2.5;opacity:.85}
+.wsWire.audio{stroke:#72d6e2}
+.wsWire.control{stroke:#ffd166;stroke-dasharray:5 4}
+.wsNode{position:absolute;width:194px;border:1px solid #3b5864;border-radius:7px;background:linear-gradient(#17252c,#101a1f);box-shadow:0 8px 18px #0009;user-select:none;touch-action:none}
+.wsNode.control{border-color:#776333;background:linear-gradient(#262217,#16150f)}
+.wsNode.output{border-color:#3c7967}
+.wsNode.selected{outline:2px solid #b7f7ff;outline-offset:1px}
+.wsNodeHead{display:flex;align-items:center;gap:5px;padding:7px 8px;border-bottom:1px solid #ffffff1b;font:900 10px/1 system-ui;letter-spacing:.1em;cursor:grab}
+.wsNodeHead small{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7e9ba5;font-weight:700;font-size:8px;letter-spacing:.06em}
+.wsNode.control .wsNodeHead{color:#ffe3a0}
+.wsNode.output .wsNodeHead{color:#9ff0d5}
+.wsDeleteNode{margin-left:2px;width:22px;height:22px;border:1px solid #6a3c36;border-radius:4px;background:#201311;color:#ffb1a3;font:900 12px/1 system-ui;padding:0}
+.wsNodeBody{padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px}
+.wsRow{position:relative;display:grid;grid-template-columns:34px 1fr;align-items:center;gap:5px;min-height:24px}
+.wsRow label{font-size:8px;letter-spacing:.08em;color:#86a5ae;font-weight:900}
+.wsRow input[type=number],.wsRow select{width:100%;min-width:0;height:23px;border:1px solid #304a55;border-radius:4px;background:#081013;color:#d8f1f5;padding:2px 4px;font:700 10px system-ui}
+.wsRow input[type=range]{width:100%;accent-color:#ffd166}
+.wsRow output{font:800 9px ui-monospace,monospace;color:#ffe3a0;text-align:right}
+.wsControlLabel{display:flex;flex-direction:column;gap:2px;font-size:8px;letter-spacing:.08em;color:#a58d59;font-weight:900}
+.wsControlLabel input{width:100%;height:24px;border:1px solid #5d5132;border-radius:4px;background:#0e0d08;color:#ffe9b3;padding:3px 5px;font:700 10px system-ui}
+.wsValue{display:flex;align-items:center;gap:6px}
+.wsValue output{width:34px;text-align:right;color:#ffe3a0;font:800 9px ui-monospace,monospace}
+.wsPort{position:absolute;z-index:3;width:17px;height:17px;padding:0;border:2px solid #0b1114;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9fbff,#2b6974 55%,#071013 70%);box-shadow:0 0 0 1px #4e8995}
+.wsPort.audio{background:radial-gradient(circle at 35% 30%,#e9feff,#22707c 55%,#071013 70%)}
+.wsPort.control{background:radial-gradient(circle at 35% 30%,#fff4c2,#9a7520 55%,#171105 70%);box-shadow:0 0 0 1px #a88635}
+.wsPort.armed{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 12px #ffe38a}
+.wsPort.audio-out,.wsPort.control-out{right:-9px;top:28px}
+.wsPort.audio-in{left:-9px;top:28px}
+.wsPort.param{left:-9px;top:50%;width:13px;height:13px;transform:translateY(-50%)}
+.wsRow.hasPort{padding-left:9px}
+.wsSide{min-height:0;overflow:auto;padding:8px 10px;background:#0e161a;border-left:1px solid #263c45;display:flex;flex-direction:column;gap:7px}
+.wsSideHead{display:flex;justify-content:space-between;align-items:center;font:900 9px/1 system-ui;letter-spacing:.14em;color:#70cbd8;padding-bottom:4px;border-bottom:1px solid #21363e}
+.wsSideHead span{color:#647f88;font-weight:700}
+.wsSelected{min-height:38px;padding:7px;border:1px solid #22363e;border-radius:5px;background:#0a1215;color:#9eb8c0;font-size:10px;line-height:1.4}
+.wsHint{margin:0;color:#7f9aa3;font-size:9px;line-height:1.45}
+.wsHint code{color:#d9f6fb;font-size:9px}
+.wsHint .cyan{color:#72d6e2}.wsHint .amber{color:#ffd166}
+.wsScript{width:100%;min-height:158px;resize:vertical;border:1px solid #2d4651;border-radius:5px;background:#071013;color:#cfe9ee;padding:7px;font:10px/1.45 ui-monospace,monospace;tab-size:2}
+.wsFoot{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#0d1418;border-top:1px solid #253b44;color:#7fa8b1;font:800 9px/1.3 system-ui;letter-spacing:.06em}
+#wsStatus.error{color:#ff9b8b}
+#wsStatus.ok{color:#8df0c8}
+@media(max-width:760px){
+  .wsTop{gap:5px;padding:6px 7px}
+  .wsBrand{width:100%;flex-direction:row;align-items:baseline;gap:8px;min-width:0}
+  .wsBrand strong{font-size:13px}
+  .wsField{font-size:8px}
+  .wsName input{width:104px}
+  .wsLoad select{max-width:112px}
+  .wsBtn{min-height:30px;padding:5px 8px}
+  .wsPalette{flex-wrap:wrap;overflow:visible}
+  .wsPaletteLabel{margin-left:3px}
+  .wsMain{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 208px}
+  .wsSide{border-left:0;border-top:1px solid #263c45}
+  .wsCanvas{width:100%;height:600px}
+  .wsScript{min-height:92px}
+  .wsHint:last-of-type{display:none}
+  .wsFoot span:last-child{display:none}
+}

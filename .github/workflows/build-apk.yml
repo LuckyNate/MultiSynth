@@ -118,6 +118,9 @@ jobs:
       - name: Routing utility smoke
         run: node tools/routing-utility-smoke.mjs
 
+      - name: User module smoke
+        run: node tools/user-modules-smoke.mjs
+
       - name: The Chopper MIDI smoke
         run: node tools/the-chopper-midi-smoke.mjs
 

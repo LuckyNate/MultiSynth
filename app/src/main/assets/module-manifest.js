@@ -45,5 +45,12 @@
     [I.MIDICHLORIAN]:row(I.MIDICHLORIAN,"routing","#8bcf7a",["midi","midiInput"],["midi"]),
     [I.BLUETOOTH_OUTPUT]:row(I.BLUETOOTH_OUTPUT,"routing","#6fb7ff",["audioInput","audioOutput","terminalOutput","midiInput"],["nativeAudio","midi"],{audioRole:"terminal",carrierBehavior:"passthrough"})
   });
-  MS.ModuleManifest=Object.freeze({all:Object.freeze(Object.values(M)),get:id=>M[I.canonicalId(id)]||null,require:id=>{const m=M[I.canonicalId(id)];if(!m)throw new Error("Missing module manifest metadata: "+id);return m},has:id=>!!M[I.canonicalId(id)]});
+  const customRows=()=>{try{return MS.UserModules?.manifestRows?.()||[]}catch(_){return[]}};
+  const customRow=id=>customRows().find(x=>x.id===I.canonicalId(id))||null;
+  MS.ModuleManifest=Object.freeze({
+    get all(){return Object.freeze([...Object.values(M),...customRows()])},
+    get:id=>M[I.canonicalId(id)]||customRow(id),
+    require:id=>{const m=M[I.canonicalId(id)]||customRow(id);if(!m)throw new Error("Missing module manifest metadata: "+id);return m},
+    has:id=>!!(M[I.canonicalId(id)]||customRow(id))
+  });
 })(window);

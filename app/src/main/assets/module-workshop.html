@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MultiSynth Module Workshop</title><link rel="stylesheet" href="module-workshop.css?v=1"></head><body><main class="wsApp">
+<header class="wsTop">
+  <div class="wsBrand"><small>MULTISYNTH · MODULE LAB</small><strong>BUILD A MODULE</strong></div>
+  <label class="wsField wsName">NAME <input id="wsName" type="text" maxlength="28" spellcheck="false" value="NEW MODULE"></label>
+  <label class="wsField wsColor">COLOR <input id="wsColor" type="color" value="#8fd6c8"></label>
+  <label class="wsField wsLoad">OPEN <select id="wsLoad"><option value="">NEW MODULE</option></select></label>
+  <button id="wsNew" type="button" class="wsBtn">NEW</button>
+  <button id="wsAudition" type="button" class="wsBtn">AUDITION</button>
+  <button id="wsSave" type="button" class="wsBtn primary">SAVE MODULE</button>
+</header>
+<section class="wsPalette" aria-label="Primitive palette">
+  <span class="wsPaletteLabel">CONTROLS</span>
+  <button type="button" data-add-control="knob">KNOB</button>
+  <button type="button" data-add-control="fader">FADER</button>
+  <button type="button" data-add-control="button">BUTTON</button>
+  <button type="button" data-add-control="switch">SWITCH</button>
+  <span class="wsPaletteLabel">AUDIO</span>
+  <button type="button" data-add-node="osc">OSC</button>
+  <button type="button" data-add-node="noise">NOISE</button>
+  <button type="button" data-add-node="filter">FILTER</button>
+  <button type="button" data-add-node="gain">GAIN</button>
+  <button type="button" data-add-node="delay">DELAY</button>
+  <button type="button" data-add-node="output">OUTPUT</button>
+</section>
+<div class="wsMain">
+  <section class="wsCanvasScroll" id="wsScroll">
+    <div class="wsCanvas" id="wsCanvas">
+      <svg class="wsWires" id="wsWires" aria-hidden="true"></svg>
+    </div>
+  </section>
+  <aside class="wsSide">
+    <div class="wsSideHead">SELECTED</div>
+    <div id="wsSelected" class="wsSelected">Tap a primitive to select it. Tap an output jack, then an input jack, to wire.</div>
+    <button id="wsDelete" type="button" class="wsBtn danger" disabled>DELETE SELECTED</button>
+    <div class="wsSideHead">SCRIPT <span>OPTIONAL</span></div>
+    <p class="wsHint">Runs in an isolated worker. Define <code>tick(state, params)</code> and return numeric parameter overrides, for example <code>{"filter1.cutoff": 400 + state.tone * 4000}</code>. No DOM or network.</p>
+    <textarea id="wsScript" class="wsScript" spellcheck="false" placeholder="function tick(state, params) {
+  return {};
+}"></textarea>
+    <div class="wsSideHead">HOW TO WIRE</div>
+    <p class="wsHint"><b class="cyan">CYAN</b> audio out → audio in. <b class="amber">AMBER</b> control out → parameter jack. Exactly one OUTPUT is required.</p>
+  </aside>
+</div>
+<footer class="wsFoot"><span id="wsStatus">READY · BUILD, WIRE, AUDITION, SAVE</span><span id="wsEmbed">SAVE RETURNS TO THE PATCH</span></footer>
+</main>
+<script src="user-modules.js?v=1"></script>
+<script src="module-workshop.js?v=1"></script>
+</body></html>

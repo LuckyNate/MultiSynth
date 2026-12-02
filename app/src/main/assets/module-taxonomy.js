@@ -9,7 +9,7 @@ function normalizeFamily(v){return String(v||"").trim().replace(/\s+/g," ").toUp
 function familyTagFor(id){const family=familyFor(id);if(family==="NULL FAMILY")return"#nullfamily";const s=family.toLowerCase().replace(/[^a-z0-9]+/g,"");return s?"#"+s:"#nullfamily"}
 function load(store){try{const x=JSON.parse(localStorage.getItem(store)||"{}");return x&&typeof x==="object"?x:{}}catch(_){return{}}}
 function save(store,x){localStorage.setItem(store,JSON.stringify(x))}
-function defaultFamilyFor(id){const d=B?.get?.(id);return normalizeFamily(d?.family||d?.taxonomy?.family)||"NULL FAMILY"}
+function defaultFamilyFor(id){if(MS.UserModules?.get?.(id))return "USER";const d=B?.get?.(id);return normalizeFamily(d?.family||d?.taxonomy?.family)||"NULL FAMILY"}
 function familyFor(id){const all=load(FAMILY_STORE),v=normalizeFamily(all[String(id)]);return v||defaultFamilyFor(id)}
 function setFamily(id,family){const all=load(FAMILY_STORE),key=String(id),v=normalizeFamily(family);if(v)all[key]=v;else delete all[key];save(FAMILY_STORE,all);global.dispatchEvent(new CustomEvent("multisynth-module-taxonomy-changed",{detail:{id:key,family:familyFor(key),familyTag:familyTagFor(key)}}));return familyFor(key)}
 function signalFlags(id){const m=M?.get?.(id),caps=new Set(m?.capabilities||[]),carrier=caps.has("audioInput")||caps.has("audioOutput")||caps.has("generator")||caps.has("terminalOutput"),midi=caps.has("midiInput")||caps.has("midiOutput")||caps.has("midi")||caps.has("noteInput");return Object.freeze({carrier,midi})}
