@@ -1,1 +1,42 @@
 html,body{margin:0;min-height:100%;background:#090909;color:#eee;font-family:Arial,sans-serif}body{padding:14px}main{width:100%;max-width:980px;margin:auto;box-sizing:border-box}header{margin-bottom:14px}.eyebrow{font:700 10px/1.2 monospace;letter-spacing:.14em;opacity:.65}h1{margin:4px 0 3px;font-size:28px}#desc{margin:0;opacity:.72;font:700 11px/1.35 monospace}#controls{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}.moduleSelectorControl{min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #333;border-radius:8px;background:#111;font:800 10px/1 monospace}.moduleSelectorControl select{min-height:42px;background:#070707;color:#eee;border:1px solid #555;border-radius:6px;padding:7px}.moduleActionButton{min-height:50px;border:1px solid #555;border-radius:7px;background:#161616;color:#eee;font:900 11px/1 monospace}.scopeShell{position:fixed;top:var(--module-title-bar-height,84px);left:0;right:0;z-index:900;margin:0;padding:0;box-sizing:border-box;background:inherit}.scopeBezel{position:relative;height:120px;border:2px solid #333;border-radius:8px;background:#020202;overflow:hidden}.scopeBezel canvas{width:100%;height:100%}.scopeLabel{position:absolute;right:8px;bottom:6px;font:800 9px/1 monospace;opacity:.6}body.hasPinnedModuleTitle{padding-top:calc(14px + var(--module-title-bar-height,84px))}body.hasPinnedModuleTitle main>header>h1{display:none}body.hasPinnedScope{padding-top:140px}body.hasPinnedModuleTitle.hasPinnedScope{padding-top:calc(140px + var(--module-title-bar-height,84px))}@media(max-width:620px){body{padding:10px}body.hasPinnedModuleTitle{padding-top:calc(10px + var(--module-title-bar-height,84px))}body.hasPinnedScope{padding-top:136px}body.hasPinnedModuleTitle.hasPinnedScope{padding-top:calc(136px + var(--module-title-bar-height,84px))}.scopeShell{padding:0}h1{font-size:22px}}
+/* ===== SHARED HARDWARE FACEPLATE =====
+   Every module face is the same instrument chassis. The palette underneath it
+   comes from that module's own --ms-control-* tokens, so each face keeps its
+   colour identity and only the frame, deck and silkscreen are shared.
+   Only page-level selectors live here: shared control anatomy stays in controls/. */
+:root{--face-rail:color-mix(in srgb,var(--ms-control-accent,#d8d8d8) 60%,transparent);--face-line:color-mix(in srgb,var(--ms-control-edge,#555) 55%,transparent)}
+html:root{--module-title-bar-height:46px}
+body{background:
+  radial-gradient(130% 70% at 50% -12%,color-mix(in srgb,var(--ms-control-accent,#d8d8d8) 10%,transparent),transparent 62%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px),
+  linear-gradient(180deg,#171a1f,#0a0c0f 64%,#050607);color:var(--ms-control-fg,#e8e8e8)}
+main{border:1px solid color-mix(in srgb,var(--ms-control-edge,#555) 42%,#000);border-radius:20px;background:
+  radial-gradient(120% 70% at 50% 0,rgba(255,255,255,.055),transparent 58%),
+  linear-gradient(180deg,color-mix(in srgb,var(--ms-control-bg,#202020) 78%,#0c0e11),color-mix(in srgb,var(--ms-control-bg,#202020) 46%,#050607));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.75),0 16px 34px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.55)}
+main>header{margin:0;padding:14px 16px 12px;border-bottom:1px solid var(--face-line);border-radius:20px 20px 0 0;background:
+  linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.22)),color-mix(in srgb,var(--ms-control-bg,#202020) 60%,#0a0c0f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.35)}
+main>header h1{margin:2px 0 3px;font-size:clamp(20px,6.4vw,30px);letter-spacing:.06em;color:var(--ms-control-fg,#f2f2f2);text-shadow:0 1px 0 rgba(0,0,0,.7),0 -1px 0 rgba(255,255,255,.14)}
+main>header .eyebrow{color:color-mix(in srgb,var(--ms-control-accent,#d8d8d8) 82%,#fff);letter-spacing:.22em;opacity:.85}
+main>header #desc,main>header p{margin:0;color:color-mix(in srgb,var(--ms-control-fg,#e8e8e8) 70%,transparent);letter-spacing:.08em}
+#controls{position:relative;padding:22px 12px 16px;border-top:1px solid rgba(0,0,0,.75);background:
+  radial-gradient(60% 40% at 12% 0,rgba(255,255,255,.05),transparent 70%),
+  linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.16) 40%,rgba(0,0,0,.3));
+  box-shadow:inset 0 3px 12px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.05)}
+#controls::before,#controls::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#767b82,#2b3035 62%,#111418);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 1px rgba(0,0,0,.7)}
+#controls::before{left:9px}#controls::after{right:9px}
+#controls .ms-module-bank{margin:0 0 10px;border-radius:12px}
+#controls .ms-module-bank:last-child{margin-bottom:0}
+#controls .ms-module-bank-title{padding:0 0 6px 8px;border-left:3px solid var(--face-rail);border-bottom-color:color-mix(in srgb,var(--ms-control-edge,#555) 32%,transparent);
+  font:800 11px/1.1 var(--ms-control-font,system-ui,sans-serif);letter-spacing:.18em;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+main>header #desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.scopeShell{left:8px;right:8px;padding:0 8px;border-radius:14px}
+.scopeBezel{border:2px solid color-mix(in srgb,var(--ms-control-edge,#555) 50%,#000);border-radius:10px;background:radial-gradient(120% 90% at 50% 0,#0a1216,#04070a 70%);
+  box-shadow:inset 0 0 28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.5)}
+body .moduleThemeDecal[data-surface="module-face"]{height:var(--module-title-bar-height);left:8px;right:8px;top:0;border-radius:0 0 12px 12px;
+  border:1px solid var(--face-line);border-top:0;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.3)),color-mix(in srgb,var(--ms-control-bg,#202020) 55%,#0a0c0f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.45);font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--ms-control-accent,#d8d8d8) 75%,transparent)}
