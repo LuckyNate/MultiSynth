@@ -44,7 +44,8 @@ const show=state=>state===undefined?"undefined":JSON.stringify(state);
 // 1. Registration: one manifest row, one runtime, one surface, two MIDI outs declared.
 if(!M.get(I.GENE_SEQUENCER))fail("Gene Sequencer missing from the manifest");
 const meta=M.get(I.GENE_SEQUENCER);
-for(const flag of["noteInput","midiInput","midiOutput","clockFollower"])if(!meta.capabilities.includes(flag))fail(`Gene Sequencer missing ${flag} capability`);
+for(const flag of["noteInput","midiInput","midiOutput"])if(!meta.capabilities.includes(flag))fail(`Gene Sequencer missing ${flag} capability`);
+if(meta.capabilities.includes("clockFollower"))fail("Gene Sequencer should not expose a clock jack it never reads");
 const surface=C.getSurface(I.GENE_SEQUENCER);
 if(!surface)fail("Gene Sequencer surface missing");
 if(!surface.sources?.some(s=>/midi/i.test(s.type))||!surface.actions?.some(a=>/midi/i.test(a.type)))fail("Gene Sequencer surface declares no MIDI source/action");
