@@ -43,15 +43,25 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.core.content.FileProvider;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class MainActivity extends Activity {
     private static final int STARTUP_PERMISSION_REQUEST = 44;
@@ -63,6 +73,9 @@ public final class MainActivity extends Activity {
     private static final String APP_PREFIX = "/assets/";
     private static final String APP_START = "https://" + APP_HOST + APP_PREFIX + "index.html";
     private static final String NODE_GRAPH = "https://" + APP_HOST + APP_PREFIX + "nodebuilder.html";
+    private static final String UPDATE_FEED = "https://api.github.com/repos/LuckyNate/MultiSynth/releases/latest";
+    private static final String UPDATE_ASSET = "MultiSynth.apk";
+    private static final long UPDATE_INTERVAL_MS = 5 * 60 * 1000L;
 
     private WebView webView;
     private LiveWireBridge liveWireBridge;
@@ -80,6 +93,15 @@ public final class MainActivity extends Activity {
     private AcousticEchoCanceler nativeAec;
     private Thread nativeMicThread;
     private volatile boolean nativeMicRunning;
+    private final Handler updateHandler = new Handler(Looper.getMainLooper());
+    private boolean checkingUpdates;
+    private int promptedVersion;
+    private final Runnable updateTicker = new Runnable() {
+        @Override public void run() {
+            checkForUpdates();
+            updateHandler.postDelayed(this, UPDATE_INTERVAL_MS);
+        }
+    };
 
     private final MidiReceiver midiReceiver = new MidiReceiver() {
         @Override public void onSend(byte[] data, int offset, int count, long timestamp) {
@@ -110,6 +132,111 @@ public final class MainActivity extends Activity {
         midiManager.registerDeviceCallback(deviceCallback, main);
         webView.loadUrl(APP_START);
         requestStartupPermissions();
+    }
+
+    private void checkForUpdates() {
+        if (checkingUpdates) return;
+        checkingUpdates = true;
+        new Thread(() -> {
+            try {
+                HttpURLConnection connection = (HttpURLConnection) new URL(UPDATE_FEED).openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                JSONObject release;
+                try (InputStream input = connection.getInputStream()) {
+                    release = new JSONObject(new String(readAll(input), StandardCharsets.UTF_8));
+                } finally {
+                    connection.disconnect();
+                }
+                int available = versionFromTag(release.optString("tag_name"));
+                if (available <= BuildConfig.VERSION_CODE || available <= promptedVersion) return;
+                JSONArray assets = release.optJSONArray("assets");
+                String download = null;
+                if (assets != null) for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset != null && UPDATE_ASSET.equals(asset.optString("name"))) {
+                        download = asset.optString("browser_download_url", null);
+                        break;
+                    }
+                }
+                if (download == null || download.isEmpty()) return;
+                final String downloadUrl = download;
+                final int version = available;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || version <= promptedVersion) return;
+                    promptedVersion = version;
+                    new AlertDialog.Builder(this)
+                        .setTitle("MultiSynth update")
+                        .setMessage("Version 1." + version + " is available. Download and install?")
+                        .setNegativeButton("LATER", null)
+                        .setPositiveButton("UPDATE", (dialog, which) -> downloadUpdate(downloadUrl))
+                        .show();
+                });
+            } catch (Exception ignored) {
+                // Offline, rate limited, or no release published yet: keep making noise.
+            } finally {
+                checkingUpdates = false;
+            }
+        }, "MultiSynthUpdate").start();
+    }
+
+    private void downloadUpdate(String url) {
+        new Thread(() -> {
+            try {
+                File file = new File(getCacheDir(), "updates/" + UPDATE_ASSET);
+                File parent = file.getParentFile();
+                if (parent != null) parent.mkdirs();
+                HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setInstanceFollowRedirects(true);
+                try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                } finally {
+                    connection.disconnect();
+                }
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(uri, "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(install);
+                    } catch (Exception e) {
+                        showUpdateError("Could not open the installer: " + e.getMessage());
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> showUpdateError("Could not download update: " + e.getMessage()));
+            }
+        }, "MultiSynthUpdateDownload").start();
+    }
+
+    private void showUpdateError(String message) {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this).setMessage(message).setPositiveButton("OK", null).show();
+    }
+
+    private static int versionFromTag(String tag) {
+        if (tag == null) return 0;
+        Matcher matcher = Pattern.compile("(\\d+)$").matcher(tag);
+        if (!matcher.find()) return 0;
+        try {
+            return Integer.parseInt(matcher.group(1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static byte[] readAll(InputStream input) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = input.read(buffer)) != -1) out.write(buffer, 0, read);
+        return out.toByteArray();
     }
 
     private void requestStartupPermissions() {
@@ -231,8 +358,8 @@ public final class MainActivity extends Activity {
     private void status(String text,boolean connected){runJs("window.MultiSynthNativeMidi&&window.MultiSynthNativeMidi.status("+JSONObject.quote(text)+","+connected+");");}
     private void runJs(String script){main.post(()->{if(webView!=null)webView.evaluateJavascript(script,null);});}
 
-    @Override protected void onPause(){stopNativeMic();runJs("window.MultiSynthSaveNow&&window.MultiSynthSaveNow();");super.onPause();}
-    @Override protected void onResume(){super.onResume();runJs("window.warmAudioEngine&&window.warmAudioEngine();");}
+    @Override protected void onPause(){updateHandler.removeCallbacks(updateTicker);stopNativeMic();runJs("window.MultiSynthSaveNow&&window.MultiSynthSaveNow();");super.onPause();}
+    @Override protected void onResume(){super.onResume();runJs("window.warmAudioEngine&&window.warmAudioEngine();");updateHandler.removeCallbacks(updateTicker);updateHandler.post(updateTicker);}
     @Override public void onBackPressed(){
         if(webView==null){super.onBackPressed();return;}
         webView.evaluateJavascript("(function(){if(window.MultiSynthNodeHandleBack){try{return window.MultiSynthNodeHandleBack()? '1':'0';}catch(e){}}return '0';})()", value->{
@@ -246,7 +373,7 @@ public final class MainActivity extends Activity {
             else current.loadUrl(NODE_GRAPH);
         });
     }
-    @Override protected void onDestroy(){stopNativeMic();LiveWireProjectionService.stop(this);closeOpenMidi(false);if(midiManager!=null)midiManager.unregisterDeviceCallback(deviceCallback);if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}if(webView!=null){if(liveWireBridge!=null){liveWireBridge.destroy();liveWireBridge=null;}webView.removeJavascriptInterface("LiveWireAndroid");webView.removeJavascriptInterface("AndroidMidi");webView.destroy();webView=null;}super.onDestroy();}
+    @Override protected void onDestroy(){updateHandler.removeCallbacks(updateTicker);stopNativeMic();LiveWireProjectionService.stop(this);closeOpenMidi(false);if(midiManager!=null)midiManager.unregisterDeviceCallback(deviceCallback);if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}if(webView!=null){if(liveWireBridge!=null){liveWireBridge.destroy();liveWireBridge=null;}webView.removeJavascriptInterface("LiveWireAndroid");webView.removeJavascriptInterface("AndroidMidi");webView.destroy();webView=null;}super.onDestroy();}
 
     private static final class Choice{final MidiDeviceInfo info;final int port;final BluetoothDevice bluetooth;final String label;private Choice(MidiDeviceInfo i,int p,BluetoothDevice b,String l){info=i;port=p;bluetooth=b;label=l;}static Choice port(MidiDeviceInfo i,int p,String l){return new Choice(i,p,null,l);}static Choice bluetooth(BluetoothDevice b,String l){return new Choice(null,-1,b,l);}}
 }
