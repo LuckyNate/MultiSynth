@@ -13,6 +13,7 @@
     [I.FATHER_TIME]:row(I.FATHER_TIME,"clock","#8d6b45",["clockSource","clockFollower","midi"],["midi","storage"]),
     [I.WHITMAN_SAMPLER]:row(I.WHITMAN_SAMPLER,"sampler","#6b3f24",["audioInput","audioOutput","noteInput","midiInput","midiOutput","clockFollower","pcm"],["pcm","storage"],{carrierBehavior:"add"}),
     [I.TIME_BANDITS]:row(I.TIME_BANDITS,"rhythm","#c89b52",["audioInput","audioOutput","noteInput","midiInput","midiOutput","clockFollower"],["midi"],{carrierBehavior:"add"}),
+    [I.GENE_SEQUENCER]:row(I.GENE_SEQUENCER,"sequencer","#7c5cff",["noteInput","midiInput","midiOutput","clockFollower"],[]),
     [I.REARRANGER]:row(I.REARRANGER,"sequencer","#b75cff",["midiInput","midiOutput"]),
     [I.THE_CHOPPER]:row(I.THE_CHOPPER,"sampler","#b88952",["audioInput","audioOutput","pcm","mic"],["pcm","mic","storage"]),
     [I.SAMPLE_SURGERY]:row(I.SAMPLE_SURGERY,"utility","#7fc9b2",["pcm"],["pcm","storage"]),

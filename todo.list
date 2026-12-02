@@ -56,8 +56,9 @@ REMAINING MIDI REBUILD MODULES — AUTHORITATIVE
 - None. The authoritative remaining set is empty.
 
 `TEST MODULE` is the development/control verification harness and is not a
-production-module rebuild target. `Gene Sequencer` remains approved but unregistered and
-out of scope until asked for.
+production-module rebuild target. `Gene Sequencer` is now registered as the dual generator
+(polyphonic sequencer + independent arpeggiator, SEQ OUT / ARP OUT) and its smoke is
+`tools/gene-sequencer-midi-smoke.mjs`.
 
 PHASE 2 — APPEARANCE PASSES — COMPLETE
 

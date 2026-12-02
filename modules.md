@@ -24,7 +24,8 @@ This is the complete current registered module list:
 2. Father Time
 3. Whitman Sampler
 4. Time Bandits
-5. Rearranger
+5. Gene Sequencer
+6. Rearranger
 6. The Chopper
 7. Sample Surgery
 8. Sample Library
@@ -57,10 +58,6 @@ This is the complete current registered module list:
 
 The former Pulsynth, SinLadder, Razorback, Stinger, and LadderSynth family is retired. Hook and Ladder replaces that fixed ladder family with a generalized dynamically expanding operator ladder.
 
-## Approved planned module
-
-- **Gene Sequencer** — approved 32-step monophonic real-MIDI sequencer. It remains part of the rebuild plan even though it is not yet registered in `module-manifest.js`.
-
 ## Rebuild status
 
 ### COMPLETE
@@ -68,6 +65,7 @@ The former Pulsynth, SinLadder, Razorback, Stinger, and LadderSynth family is re
 - Father Time
 - Whitman Sampler
 - Time Bandits
+- Gene Sequencer
 - The Chopper
 - PureSynth
 - QuadSynth
@@ -95,7 +93,7 @@ a green full CI run.
 - None.
 
 The authoritative remaining set is empty. `TEST MODULE` remains the development harness
-and `Gene Sequencer` remains an approved but unregistered planned module; neither is a
+and `Gene Sequencer` is now a registered, complete dual-generator module; neither is a
 remaining rebuild target.
 
 `TEST MODULE` is the canonical development/control verification harness rather than a production-module rebuild target.
@@ -132,16 +130,20 @@ Sixteen-voice, 32-step drum machine. Notes 36–51 address drum voices with velo
 ### Rearranger
 Section/song arranger and synchronized launcher. Uses real MIDI notes/CC/program/transport to command participating modules and follows the shared transport for quantized launches.
 
-### Gene Sequencer — PLANNED
-Simple 32-step monophonic sequencer. Selecting a step and playing a note records that note and its velocity directly into the selected step. Velocity defaults to 127 when not otherwise supplied.
+### Gene Sequencer — COMPLETE
+Dual note generator: a polyphonic pattern sequencer and an independently clocked arpeggiator in one module. They are separate generators with separate patterns, tempo, subdivision, length, direction, swing, quantization, latch/retrigger and transport state; neither requires the other to run.
 
-The sequence stores 32 step records containing note, active/rest state, per-step length and velocity. Per-step length determines matching Note Off timing. REST/CLEAR disables the selected step. Loop length is independently selectable from 1–32 steps.
+The module exposes two independent MIDI output jacks. **SEQ OUT** carries programmed and recorded sequencer events, **ARP OUT** carries generated arpeggiator events, and each can be patched to a different MIDI consumer or both to the same one. MIDI IN accepts real Note On/Off performance for recording and for the keyboard interaction modes (independent, trigger, transpose, chord-relative).
 
-MIDI IN uses real Note On/Off for recording/audition, CC64 where sustain is useful, and F8/FA/FB/FC for shared timing and transport. MIDI OUT emits actual Note On with stored velocity and matching Note Off according to each step's stored length so the sequence can drive internal modules or external MIDI destinations.
+One MIDI OUT ref is the existing single-jack `midi-out`; additional outputs use `moduleMidiOutput(id, n)` and route only the events emitted on that port. The graph refuses no MIDI fan-out for these jacks: a MIDI OUT may feed several consumers, while a MIDI IN still accepts one cable.
 
-The module includes a minimal sine/saw/square internal carrier for direct audition. External Carrier input hard-overrides the internal carrier rather than blending with it.
+Patterns are polyphonic note lists (`pitch`, `degree`, `velocity`, `start`, `duration`) on a 24-PPQN tick grid, so chords, rests, overlapping notes, sustained notes, ties and off-grid notes are all representable. Notes are scheduled from `PatchTransport.subscribeScheduledPulse`; each generator advances its own musical position at its own BPM ratio, so a 120 BPM 16-step sequence and a 90 BPM 5-step arpeggio run simultaneously without a private scheduler. Swing offsets the second half of each step without rewriting note data.
 
-Controls: 32 step-select buttons, performance keyboard, step length, rest/clear, loop length, division, play/stop, reset, sine/saw/square selection, selected note/velocity readout and playback-position indication. Playback follows `PatchTransport`; it must not create a private scheduler.
+Editing: a step editor (notes, chords, velocity, length) and a piano roll (tap to add, drag to move, right-edge drag to resize), selection, deletion, duplication, per-note length and velocity, optional editor snapping, plus pattern create/duplicate/prev/next. The arpeggiator's custom pattern is edited in the same piano roll using chord-degree rows.
+
+Recording: replace, overdub, step and loop recording capture pitch, velocity, start and duration. Input quantization aligns recorded starts (and, when enabled, lengths) while preserving the original timing in `rawStart`/`rawDuration`; playback quantization and duration quantization are independent and non-destructive, and UNQUANTIZE restores the performance.
+
+Everything is persisted automatically: patterns, pattern names, active pattern, both generator tempos, subdivisions, time signatures, swing, direction, loop mode, quantization settings, keyboard interaction, latch/retrigger, octaves, gate, velocity and editor state. Every edit writes through `Engine.setModuleState`; recording and latch changes sync back through `syncModuleState`. Smoke: `tools/gene-sequencer-midi-smoke.mjs` (dual-port routing, polyphony, independent tempo/pattern, transport stop, quantized recording, persistence).
 
 ### The Chopper — COMPLETE
 PCM chopping utility. It loads recorded samples from the PCM library and can record either microphone audio or incoming Carrier audio. Its existing automatic slicing behavior is preserved: chop boundaries are found from the current high-frequency/envelope-change analysis, with manual waveform cut editing available afterward.

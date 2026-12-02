@@ -82,6 +82,9 @@ jobs:
       - name: MIDI patch domain smoke
         run: node tools/midi-patch-domain-smoke.mjs
 
+      - name: Gene Sequencer MIDI smoke
+        run: node tools/gene-sequencer-midi-smoke.mjs
+
       - name: Shared rotary smoke
         run: node tools/shared-rotary-smoke.mjs
 
