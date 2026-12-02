@@ -1,0 +1,11 @@
+/* Gene Sequencer face: dual-generator rows. */
+.nodeCard[data-face="gene"]{--card-width:280px;--card-min-height:0}
+[data-face="gene"] .nodeStyleArt,[data-face="gene"] .moduleThemeDecal{display:none!important}
+.geneSequencerBody{display:flex;flex-direction:column;gap:7px;padding-top:9px;padding-bottom:2px;position:relative;z-index:2}
+.gsGenRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center}
+.gsGenBadge{padding:3px 5px;border-radius:4px;background:#7c5cff2e;border:1px solid #7c5cff80;color:#d6caff;font:900 8px/1 ui-monospace,monospace;letter-spacing:.08em}
+.gsGenBadge.arp{background:#2fd7c02e;border-color:#2fd7c080;color:#b9fff4}
+.gsGenName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.03em}
+.gsGenMeta{font:800 8px/1 ui-monospace,monospace;letter-spacing:.06em;opacity:.65;white-space:nowrap}
+[data-face="gene"] .nodeMidiRail{gap:20px}
+[data-face="gene"] .nodeJackLabel{font-size:8px}

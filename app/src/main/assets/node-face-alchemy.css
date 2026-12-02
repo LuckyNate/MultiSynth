@@ -1,0 +1,27 @@
+/* Alchemy Mixer face: wood cabinet colourway and channel plate. */
+.nodeVisualCard.alchemyMixer .nodeStyleArt{top:57px;height:42px;opacity:.26}
+.nodeVisualCard.alchemyMixer .alchemyPlate{position:relative;z-index:3;padding-top:48px}
+.nodeCard[data-face="alchemy"]{
+  --card-width:286px;
+  --card-min-height:0;
+  --card-radius:10px;
+  --card-border:#4d2f18;
+  --card-border-width:3px;
+  --card-bg:linear-gradient(90deg,#6c4325 0 8%,#80522d 8% 17%,#704523 17% 31%,#8b5a31 31% 44%,#754725 44% 60%,#8a5830 60% 74%,#6f4222 74% 100%);
+  --card-color:#2b1608;
+  --card-selected:#d4aa6b;
+  --card-shadow:inset 0 0 0 2px #b1804b,inset 0 0 22px #261207aa,0 14px 28px #000a;
+  --card-selected-shadow:0 0 0 2px #f0ce8b77,inset 0 0 0 2px #6b3d1c,inset 0 0 22px #261207aa,0 14px 28px #000a
+}
+.alchemyHead{padding:11px 15px 9px;border-bottom:3px ridge #4b2b14;background:#6d4325cc;text-shadow:0 1px #d9ad6e;color:#211006}
+.alchemyHead strong{font-family:Georgia,serif;font-size:18px;letter-spacing:.09em}
+.alchemyHead small{font-family:Georgia,serif;font-weight:700;letter-spacing:.18em}
+.alchemyPlate{padding:8px 12px 12px}
+.alchemyChannel{height:50px;display:grid;grid-template-columns:22px 1fr 34px 34px;gap:7px;align-items:center;border-top:1px solid #3b210f88;border-bottom:1px solid #bf8b4f55}
+.alchemyRune{font-family:Georgia,serif;font-weight:900;text-align:center;color:#2b1608}
+.alchemyLevel{width:100%;height:30px;accent-color:#3a1f0d;touch-action:none}
+.alchemyMS{height:34px;border:2px outset #a5723e;border-radius:4px;background:#6a4224;color:#ead3aa;font-family:Georgia,serif;font-weight:900;box-shadow:inset 0 0 0 1px #3c210f}
+.alchemyMS.on{background:#2f1709;color:#ffd889;border-style:inset;box-shadow:inset 0 0 8px #000,0 0 8px #e2a44766}
+.alchemyInputPort{left:-23px!important;transform:translateY(-50%)}
+.alchemyInputPort:before{background:radial-gradient(circle,#120b06 0 31%,#24150c 32% 45%,#b78b56 46% 55%,#6f4c2b 56% 68%,#2c170b 69% 100%)}
+@media(max-width:600px){[data-face="alchemy"]{--card-width:270px}}

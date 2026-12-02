@@ -1,0 +1,3 @@
+/* Father Time face: clock readout spacing. */
+.nodeVisualCard[data-face="clock"]>.nodeBody{height:58px}
+.nodeVisualCard[data-face="clock"] .nodeStyleArt{top:61px}

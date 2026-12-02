@@ -1,0 +1,24 @@
+/* Live Wire face: radio receiver colourway and screen. */
+.nodeVisualCard.liveWireVisualNode .nodeStyleArt{display:none}
+.nodeCard[data-face="live-wire"]{
+  --card-width:238px;
+  --card-min-height:0;
+  --card-radius:10px;
+  --card-border:#ffd21f;
+  --card-border-width:3px;
+  --card-bg:repeating-linear-gradient(135deg,#080808 0,#080808 12px,#0e0e0e 12px,#0e0e0e 24px);
+  --card-color:#ffe45b;
+  --card-selected:#fff3a0;
+  --card-shadow:inset 0 0 0 2px #2b2708,0 12px 28px #000b;
+  --card-selected-shadow:0 0 0 2px #ffd21f66,inset 0 0 0 2px #2b2708,0 12px 28px #000b
+}
+[data-face="live-wire"] .nodeBody{padding:8px;opacity:1}
+.liveWireNodeHead{padding:10px 12px;border-bottom:2px solid #ffd21f;background:#111006}
+.liveWireNodeHead strong{color:#ffe45b;letter-spacing:.12em}
+.liveWireNodeHead small{color:#9d9139;letter-spacing:.14em}
+.liveWireBolt{font-size:20px;text-shadow:0 0 8px #ffd21f}
+.liveWireNodeLegend{display:flex;justify-content:space-between;gap:6px;padding:7px 2px 1px;color:#8b833c;font-size:8px;font-weight:900;letter-spacing:.09em}
+[data-face="live-wire"] .nodePort:before{background:radial-gradient(circle,#050500 0 31%,#111006 32% 45%,#c6aa53 46% 55%,#5a4b24 56% 68%,#17160a 69% 100%)}
+.nodeLiveWireScreen{position:relative;height:82px;overflow:hidden;border:3px solid #4f491c;border-radius:8px;background:radial-gradient(circle at center,#263000 0,#080a03 48%,#020302 100%);box-shadow:inset 0 0 22px #000,0 0 10px #ffd21f22}
+.nodeLiveWireScanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,#fff0 0 3px,#0006 4px);mix-blend-mode:multiply}
+.nodeLiveWireBadge{position:absolute;left:6px;right:6px;bottom:5px;padding:4px 6px;border:1px solid #ffd21f77;border-radius:5px;background:#080900e8;color:#f8f0b1;font-size:9px;font-weight:900;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
